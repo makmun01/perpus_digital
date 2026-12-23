@@ -1,0 +1,10 @@
+# Scratch & local caches
+.scratch/
+.dart_tool/
+.pub-cache/
+.pub/
+build/
+coverage/
+*.log
+.DS_Store
+node_modules/

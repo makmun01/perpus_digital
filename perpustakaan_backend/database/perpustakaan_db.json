@@ -1,0 +1,254 @@
+{
+  "users": [
+    {
+      "uid": "user-001",
+      "name": "Dimas Pratama",
+      "email": "dimas.pratama@example.com",
+      "phone": "081234567890",
+      "role": "member",
+      "memberNumber": "LIB-MBR-2026-081",
+      "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80",
+      "createdAt": "2026-01-15T08:00:00Z",
+      "isActive": true
+    },
+    {
+      "uid": "user-002",
+      "name": "Budi Santoso",
+      "email": "budi.santoso@univ.ac.id",
+      "phone": "081298765431",
+      "role": "member",
+      "memberNumber": "LIB-MBR-2026-102",
+      "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80",
+      "createdAt": "2026-02-01T08:00:00Z",
+      "isActive": true
+    },
+    {
+      "uid": "user-003",
+      "name": "Siti Nurhaliza",
+      "email": "siti.nurhaliza@sekolah.id",
+      "phone": "081377889900",
+      "role": "member",
+      "memberNumber": "LIB-MBR-2026-215",
+      "avatarUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=250&q=80",
+      "createdAt": "2026-02-10T08:00:00Z",
+      "isActive": true
+    },
+    {
+      "uid": "user-004",
+      "name": "Ahmad Fauzi",
+      "email": "ahmad.fauzi@gmail.com",
+      "phone": "081122334455",
+      "role": "member",
+      "memberNumber": "LIB-MBR-2026-340",
+      "avatarUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80",
+      "createdAt": "2026-02-18T08:00:00Z",
+      "isActive": true
+    },
+    {
+      "uid": "user-005",
+      "name": "Rina Kartika",
+      "email": "rina.kartika@instansi.go.id",
+      "phone": "081566778899",
+      "role": "member",
+      "memberNumber": "LIB-MBR-2026-488",
+      "avatarUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80",
+      "createdAt": "2026-02-20T08:00:00Z",
+      "isActive": true
+    },
+    {
+      "uid": "admin-001",
+      "name": "Sarah Wijaya, S.I.Pust.",
+      "email": "admin.library@perpustakaan.id",
+      "phone": "081198765432",
+      "role": "admin",
+      "memberNumber": "LIB-STF-2024-001",
+      "avatarUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=250&q=80",
+      "createdAt": "2024-05-10T08:00:00Z",
+      "isActive": true
+    }
+  ],
+  "books": [
+    {
+      "id": "book-001",
+      "title": "Clean Code: Panduan Praktis Pengembangan Perangkat Lunak",
+      "author": "Robert C. Martin (Uncle Bob)",
+      "publisher": "Prentice Hall Tech",
+      "year": 2023,
+      "isbn": "978-0132350884",
+      "category": "Teknologi & Komputer",
+      "description": "Buku legendaris yang membedah seni menulis kode yang rapi, mudah dipelihara, dan dapat diuji.",
+      "coverUrl": "https://images.unsplash.com/photo-1532012164546-f432f2e3777a?auto=format&fit=crop&w=600&q=80",
+      "totalCopies": 6,
+      "availableCopies": 4,
+      "isActive": true,
+      "rating": 4.9,
+      "pageCount": 464,
+      "loanFee": 5000
+    },
+    {
+      "id": "book-002",
+      "title": "Atomic Habits: Perubahan Kecil yang Memberikan Hasil Luar Biasa",
+      "author": "James Clear",
+      "publisher": "Gramedia Pustaka Utama",
+      "year": 2022,
+      "isbn": "978-6020633176",
+      "category": "Pengembangan Diri",
+      "description": "Cara terbukti untuk membangun kebiasaan baik dan menghilangkan kebiasaan buruk.",
+      "coverUrl": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80",
+      "totalCopies": 8,
+      "availableCopies": 3,
+      "isActive": true,
+      "rating": 4.9,
+      "pageCount": 352,
+      "loanFee": 4000
+    },
+    {
+      "id": "book-003",
+      "title": "Sapiens: Riwayat Singkat Umat Manusia",
+      "author": "Yuval Noah Harari",
+      "publisher": "KPG (Kepustakaan Populer Gramedia)",
+      "year": 2021,
+      "isbn": "978-6024244163",
+      "category": "Sejarah & Budaya",
+      "description": "Penjelajahan komprehensif mengenai evolusi kognitif, pertanian, dan sains umat manusia.",
+      "coverUrl": "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80",
+      "totalCopies": 5,
+      "availableCopies": 0,
+      "isActive": true,
+      "rating": 4.8,
+      "pageCount": 512,
+      "loanFee": 6000
+    },
+    {
+      "id": "book-004",
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "publisher": "O'Reilly Media",
+      "year": 2024,
+      "isbn": "978-1449373320",
+      "category": "Teknologi & Komputer",
+      "description": "Panduan mendalam mengenai arsitektur sistem terdistribusi dan penyimpanan data terukur.",
+      "coverUrl": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=600&q=80",
+      "totalCopies": 4,
+      "availableCopies": 2,
+      "isActive": true,
+      "rating": 5.0,
+      "pageCount": 616,
+      "loanFee": 7500
+    },
+    {
+      "id": "book-005",
+      "title": "The Psychology of Money",
+      "author": "Morgan Housel",
+      "publisher": "BACA Publishing",
+      "year": 2022,
+      "isbn": "978-6026486578",
+      "category": "Bisnis & Keuangan",
+      "description": "Pelajaran abadi mengenai kekayaan, keserakahan, dan kebahagiaan.",
+      "coverUrl": "https://images.unsplash.com/photo-1592496431122-2349e0fbc666?auto=format&fit=crop&w=600&q=80",
+      "totalCopies": 5,
+      "availableCopies": 2,
+      "isActive": true,
+      "rating": 4.7,
+      "pageCount": 268,
+      "loanFee": 5000
+    },
+    {
+      "id": "book-006",
+      "title": "Laskar Pelangi (Edisi Kolektor)",
+      "author": "Andrea Hirata",
+      "publisher": "Bentang Pustaka",
+      "year": 2020,
+      "isbn": "978-9791227841",
+      "category": "Sastra & Fiksi",
+      "description": "Kisah inspiratif sepuluh anak laskar pelangi di Belitung.",
+      "coverUrl": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=600&q=80",
+      "totalCopies": 7,
+      "availableCopies": 5,
+      "isActive": true,
+      "rating": 4.9,
+      "pageCount": 529,
+      "loanFee": 3500
+    },
+    {
+      "id": "book-007",
+      "title": "Cosmos: Penjelajahan Alam Semesta",
+      "author": "Carl Sagan",
+      "publisher": "Kepustakaan Populer Gramedia",
+      "year": 2023,
+      "isbn": "978-6024242220",
+      "category": "Sains & Matematika",
+      "description": "Karya sains populer menelusuri 15 miliar tahun evolusi kosmik.",
+      "coverUrl": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80",
+      "totalCopies": 3,
+      "availableCopies": 2,
+      "isActive": true,
+      "rating": 4.9,
+      "pageCount": 420,
+      "loanFee": 5000
+    }
+  ],
+  "loans": [
+    {
+      "loanId": "PJ-2026-0842",
+      "userId": "user-001",
+      "userName": "Dimas Pratama",
+      "bookId": "book-001",
+      "bookTitle": "Clean Code: Panduan Praktis Pengembangan Perangkat Lunak",
+      "bookAuthor": "Robert C. Martin (Uncle Bob)",
+      "bookCoverUrl": "https://images.unsplash.com/photo-1532012164546-f432f2e3777a?auto=format&fit=crop&w=600&q=80",
+      "durationDays": 7,
+      "requestedAt": "2026-11-18T14:30:00Z",
+      "approvedAt": "2026-11-18T15:00:00Z",
+      "dueAt": "2026-11-25T23:59:00Z",
+      "status": "ready_for_pickup",
+      "approvedBy": "Sarah Wijaya, S.I.Pust.",
+      "accessCodeId": "AC-8924-XQ",
+      "paymentId": "PAY-2026-001"
+    }
+  ],
+  "payments": [
+    {
+      "paymentId": "PAY-2026-001",
+      "loanId": "PJ-2026-0842",
+      "userId": "user-001",
+      "userName": "Dimas Pratama",
+      "amount": 5000,
+      "adminFee": 1000,
+      "method": "qris",
+      "status": "paid",
+      "proofUrl": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80",
+      "proofNote": "Pembayaran QRIS via GoPay sukses",
+      "verifiedBy": "Sarah Wijaya, S.I.Pust.",
+      "verifiedAt": "2026-11-18T15:05:00Z",
+      "createdAt": "2026-11-18T14:45:00Z",
+      "referenceCode": "QRIS-GOPAY-99214"
+    }
+  ],
+  "accessCodes": [
+    {
+      "codeId": "AC-8924-XQ",
+      "loanId": "PJ-2026-0842",
+      "userId": "user-001",
+      "code": "LIB-8924-XQ",
+      "issuedAt": "2026-11-18T15:05:00Z",
+      "expiresAt": "2026-11-28T15:05:00Z",
+      "status": "active",
+      "qrPayload": "https://perpustakaan.id/validate?code=LIB-8924-XQ&loan=PJ-2026-0842"
+    }
+  ],
+  "auditLogs": [
+    {
+      "logId": "LOG-001",
+      "actorId": "admin-001",
+      "action": "PAYMENT_VERIFIED",
+      "targetType": "payment",
+      "targetId": "PAY-2026-001",
+      "createdAt": "2026-11-18T15:05:00Z",
+      "metadata": {
+        "status": "paid",
+        "accessCodeIssued": "LIB-8924-XQ"
+      }
+    }
+  ]
+}
