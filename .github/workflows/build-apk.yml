@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build APK & Deploy Landing Page
 
 on:
   push:
@@ -6,9 +6,18 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   build-apk:
-    name: Build Perpustakaan Digital APK (Debug)
+    name: Build APK & Publish GitHub Release
     runs-on: ubuntu-latest
 
     defaults:
@@ -40,12 +49,54 @@ jobs:
           flutter analyze
           flutter test
 
-      - name: Build Debug APK
-        run: flutter build apk --debug
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Prepare APK asset
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/Perpustakaan-Digital.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Perpustakaan-Digital-APK
-          path: perpustakaan_digital/build/app/outputs/flutter-apk/app-debug.apk
+          path: perpustakaan_digital/build/app/outputs/flutter-apk/Perpustakaan-Digital.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Perpustakaan Digital v1.0.0
+          body: |
+            Rilis resmi aplikasi Android **Perpustakaan Digital** (`com.perpustakaandigital.mobile`).
+
+            ### Cara Instalasi
+            1. Unduh file `Perpustakaan-Digital.apk` di bawah ini.
+            2. Buka file dari File Manager di smartphone Android.
+            3. Izinkan instalasi dari sumber tidak dikenal jika diminta, lalu ketuk **Instal**.
+          files: perpustakaan_digital/build/app/outputs/flutter-apk/Perpustakaan-Digital.apk
+          make_latest: true
+
+  deploy-pages:
+    name: Deploy Landing Page to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: build-apk
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload landing-page artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: landing-page
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

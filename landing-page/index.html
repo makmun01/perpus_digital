@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perpustakaan Digital — Download Aplikasi Android</title>
+  <meta name="description" content="Perpustakaan Digital dalam Genggaman. Cari koleksi buku, ajukan peminjaman, baca E-Book, dan dapatkan tiket kode akses QR langsung dari smartphone Android Anda." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Perpustakaan Digital</span>
+          <span class="brand-sub">Mobile Android</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#fitur">Fitur</a>
+        <a href="#tampilan">Tampilan</a>
+        <a href="#info-apk">Info APK</a>
+        <a href="#panduan">Panduan Instalasi</a>
+        <a href="#download" class="btn btn-sm btn-primary nav-cta">Download APK</a>
+      </nav>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content fade-up">
+          <div class="status-pill" id="apkStatusPill">
+            <span class="status-dot" id="apkStatusDot"></span>
+            <span id="apkStatusText">Memeriksa ketersediaan APK terbaru...</span>
+          </div>
+
+          <h1>Perpustakaan Digital <span class="text-gradient">dalam Genggaman</span></h1>
+          <p class="hero-desc">
+            Akses katalog perpustakaan, cek ketersediaan stok buku secara real-time, ajukan peminjaman, baca E-Book, hingga dapatkan tiket kode akses QR langsung dari smartphone Android Anda.
+          </p>
+
+          <div class="hero-actions" id="download">
+            <a id="heroDownloadBtn" href="https://github.com/makmun01/perpus_digital/releases/latest/download/Perpustakaan-Digital.apk" class="btn btn-primary btn-lg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download APK</span>
+            </a>
+            <a href="#fitur" class="btn btn-outline btn-lg">Lihat Fitur Aplikasi</a>
+          </div>
+
+          <div class="hero-meta">
+            <div class="meta-item">
+              <span class="meta-label">Versi</span>
+              <strong id="apkVersion">v1.0.0</strong>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <span class="meta-label">Ukuran APK</span>
+              <strong id="apkSize">Memuat...</strong>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <span class="meta-label">Platform</span>
+              <strong>Android 5.0+</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smartphone Mockup -->
+        <div class="hero-mockup fade-up delay-1">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="app-statusbar">
+                <span>09:41</span>
+                <span>5G • 100%</span>
+              </div>
+              <div class="app-header-card">
+                <div class="app-avatar">D</div>
+                <div>
+                  <div class="app-welcome">Selamat Datang,</div>
+                  <div class="app-user">Dimas Pratama</div>
+                </div>
+                <div class="app-bell">🔔</div>
+              </div>
+              <div class="app-search-bar">🔍 Cari judul, penulis, atau ISBN...</div>
+              <div class="app-banner">
+                <div class="banner-badge">PINJAMAN AKTIF</div>
+                <div class="banner-title">Clean Code: Panduan Praktis</div>
+                <div class="banner-sub">Kode Akses: LIB-8924-XQ • Siap Diambil</div>
+              </div>
+              <div class="app-section-title">Koleksi Populer</div>
+              <div class="app-book-grid">
+                <div class="mini-book">
+                  <div class="mini-cover c1"></div>
+                  <div class="mini-title">Clean Code</div>
+                  <div class="mini-tag">E-Book • Tersedia</div>
+                </div>
+                <div class="mini-book">
+                  <div class="mini-cover c2"></div>
+                  <div class="mini-title">Atomic Habits</div>
+                  <div class="mini-tag">E-Book • Tersedia</div>
+                </div>
+              </div>
+              <div class="app-bottom-nav">
+                <span class="nav-active">🏠 Beranda</span>
+                <span>🧭 Katalog</span>
+                <span>🔖 Pinjaman</span>
+                <span>👤 Profil</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Screenshots / Preview Section -->
+    <section class="section bg-soft" id="tampilan">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Tampilan Aplikasi</span>
+          <h2>Desain Modern, Minimalis & Nyaman Digunakan</h2>
+          <p>Antarmuka dirancang khusus untuk smartphone Android dengan navigasi bawah yang intuitif dan informasi status yang jelas.</p>
+        </div>
+
+        <div class="preview-grid">
+          <article class="preview-card">
+            <div class="preview-screen">
+              <div class="ps-top navy">Beranda Anggota</div>
+              <div class="ps-body">
+                <div class="ps-chip">Sapaan Personal & Ringkasan Pinjaman</div>
+                <div class="ps-box"></div>
+                <div class="ps-row"><div class="ps-card"></div><div class="ps-card"></div></div>
+              </div>
+            </div>
+            <h3>1. Beranda & Katalog</h3>
+            <p>Akses cepat pencarian buku, filter kategori, dan status ketersediaan stok buku secara langsung.</p>
+          </article>
+
+          <article class="preview-card">
+            <div class="preview-screen">
+              <div class="ps-top sky">Pembaca E-Book</div>
+              <div class="ps-body">
+                <div class="ps-chip">Mode Terang • Sepia • Gelap</div>
+                <div class="ps-lines">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="ps-progress"></div>
+              </div>
+            </div>
+            <h3>2. Pembaca E-Book</h3>
+            <p>Baca koleksi buku digital sesuai hak akses pinjaman dengan pengaturan ukuran teks dan tema baca.</p>
+          </article>
+
+          <article class="preview-card">
+            <div class="preview-screen">
+              <div class="ps-top navy">Tiket Kode Akses</div>
+              <div class="ps-body center">
+                <div class="ps-qr">QR</div>
+                <div class="ps-code">LIB-8924-XQ</div>
+                <div class="ps-chip">Status: LUNAS & AKTIF</div>
+              </div>
+            </div>
+            <h3>3. Tiket QR Pengambilan</h3>
+            <p>Kode akses unik beserta QR Code otomatis terbit setelah pembayaran diverifikasi oleh petugas.</p>
+          </article>
+
+          <article class="preview-card">
+            <div class="preview-screen">
+              <div class="ps-top sky">Riwayat & Notifikasi</div>
+              <div class="ps-body">
+                <div class="ps-notif">✓ Pembayaran Disetujui</div>
+                <div class="ps-notif">⏰ Batas Waktu Pengembalian</div>
+                <div class="ps-btn-sm">Ajukan Pengembalian</div>
+              </div>
+            </div>
+            <h3>4. Riwayat & Notifikasi</h3>
+            <p>Pantau batas waktu pengembalian, ajukan pengembalian buku, dan terima notifikasi pembaruan status.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section" id="fitur">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Fitur Unggulan</span>
+          <h2>Semua Kebutuhan Perpustakaan dalam Satu Aplikasi</h2>
+          <p>Dibangun mengikuti aturan bisnis perpustakaan agar transaksi peminjaman dan pengembalian berjalan tertib.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">📚</div>
+            <h3>Katalog & Pencarian Cepat</h3>
+            <p>Cari koleksi berdasarkan judul, penulis, atau ISBN dengan filter kategori dan ketersediaan stok.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔐</div>
+            <h3>Tiket Kode Akses QR</h3>
+            <p>Kode akses unik diterbitkan otomatis setelah pembayaran lunas untuk pengambilan buku di meja layanan.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📖</div>
+            <h3>Pembaca E-Book Terintegrasi</h3>
+            <p>Baca E-Book dengan navigasi bab, ukuran huruf fleksibel, serta tema Terang, Sepia, dan Gelap.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔄</div>
+            <h3>Peminjaman & Pengembalian</h3>
+            <p>Pilih durasi pinjam 3–30 hari, pantau jatuh tempo, dan ajukan pengembalian langsung dari aplikasi.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h3>Notifikasi Status Real-Time</h3>
+            <p>Dapatkan pemberitahuan status pengajuan, verifikasi pembayaran, dan pengingat batas waktu.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🪪</div>
+            <h3>Kartu Anggota Digital</h3>
+            <p>Dilengkapi kartu anggota digital, pengelolaan profil, dan pengaturan koneksi server backend.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App & APK Info Section -->
+    <section class="section bg-soft" id="info-apk">
+      <div class="container">
+        <div class="info-box">
+          <div class="info-left">
+            <span class="section-tag">Informasi Rilis APK</span>
+            <h2>Detail Teknis Aplikasi Android</h2>
+            <p>
+              Aplikasi dikemas dalam format APK Android dengan Package ID resmi <code>com.perpustakaandigital.mobile</code>.
+              Secara bawaan aplikasi berjalan dengan data katalog siap pakai dan dapat dihubungkan ke server backend perpustakaan melalui menu <strong>Profil → Pengaturan Aplikasi</strong>.
+            </p>
+            <div class="notice-card">
+              <strong>Catatan Koneksi Backend:</strong> Jika Anda menjalankan server backend di komputer/laptop lokal, pastikan HP Android berada di jaringan Wi-Fi yang sama lalu masukkan alamat IP server (contoh: <code>http://192.168.1.10:8080</code>) pada menu Pengaturan Aplikasi.
+            </div>
+          </div>
+
+          <div class="info-specs">
+            <div class="spec-row"><span>Nama Aplikasi</span><strong>Perpustakaan Digital</strong></div>
+            <div class="spec-row"><span>Package ID</span><strong>com.perpustakaandigital.mobile</strong></div>
+            <div class="spec-row"><span>Versi Terbaru</span><strong id="specVersion">v1.0.0</strong></div>
+            <div class="spec-row"><span>Ukuran File</span><strong id="specSize">Memuat...</strong></div>
+            <div class="spec-row"><span>Minimum Android</span><strong>Android 5.0 (API 21+)</strong></div>
+            <div class="spec-row"><span>Status Rilis</span><strong id="specStatus">Mengecek GitHub Release...</strong></div>
+            <a id="cardDownloadBtn" href="https://github.com/makmun01/perpus_digital/releases/latest/download/Perpustakaan-Digital.apk" class="btn btn-primary btn-full">
+              Unduh File APK Sekarang
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation Guide -->
+    <section class="section" id="panduan">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Panduan Instalasi</span>
+          <h2>Cara Memasang APK di Smartphone Android</h2>
+          <p>Ikuti 4 langkah sederhana berikut untuk mulai menggunakan aplikasi Perpustakaan Digital.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Unduh File APK</h3>
+            <p>Ketuk tombol <strong>Download APK</strong> di halaman ini dan tunggu hingga file selesai diunduh.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Buka File Manager</h3>
+            <p>Buka folder <strong>Download</strong> di HP Android Anda, lalu ketuk file <code>Perpustakaan-Digital.apk</code>.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Izinkan Sumber Tidak Dikenal</h3>
+            <p>Jika muncul peringatan keamanan, pilih <strong>Setelan</strong> lalu aktifkan izin instalasi dari sumber ini.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3>Instal & Jalankan</h3>
+            <p>Ketuk <strong>Instal</strong>, tunggu beberapa detik, lalu buka aplikasi <strong>Perpustakaan Digital</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Perpustakaan Digital</div>
+        <p class="footer-desc">Proyek Aplikasi Mobile Technology — Sistem Manajemen Perpustakaan Digital Lintas Platform (Flutter & Dart REST API).</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>Pengembang</h4>
+          <p>Makmun & Tim Proyek Mobile Technology</p>
+          <a href="https://github.com/makmun01/perpus_digital" target="_blank" rel="noopener">Repository GitHub</a>
+        </div>
+        <div>
+          <h4>Distribusi</h4>
+          <a href="https://github.com/makmun01/perpus_digital/releases" target="_blank" rel="noopener">Semua Rilis APK</a>
+          <a href="#panduan">Panduan Instalasi</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Perpustakaan Digital. Seluruh hak cipta dilindungi.</span>
+      <span>Package: com.perpustakaandigital.mobile</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
