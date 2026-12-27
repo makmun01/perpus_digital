@@ -60,9 +60,11 @@ class AppStateProvider extends ChangeNotifier {
   LoanModel? _currentCreatedLoan;
   PaymentModel? _currentCreatedPayment;
 
-  AppStateProvider() {
+  AppStateProvider({bool autoSync = true}) {
     _initializeData();
-    syncFromBackend();
+    if (autoSync) {
+      syncFromBackend();
+    }
   }
 
   void _initializeData() {
