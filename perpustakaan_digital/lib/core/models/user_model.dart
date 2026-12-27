@@ -25,6 +25,26 @@ class UserModel {
 
   bool get isAdmin => role == UserRole.admin || role == UserRole.staff;
 
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    final roleStr = json['role']?.toString() ?? 'member';
+    final parsedRole = switch (roleStr) {
+      'admin' => UserRole.admin,
+      'staff' => UserRole.staff,
+      _ => UserRole.member,
+    };
+    return UserModel(
+      uid: json['uid']?.toString() ?? '',
+      name: json['name']?.toString() ?? 'Pengguna',
+      email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
+      role: parsedRole,
+      memberNumber: json['memberNumber']?.toString() ?? 'LIB-MBR-2026-000',
+      avatarUrl: json['avatarUrl']?.toString(),
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
+      isActive: json['isActive'] as bool? ?? true,
+    );
+  }
+
   UserModel copyWith({
     String? uid,
     String? name,

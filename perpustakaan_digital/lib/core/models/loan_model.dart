@@ -50,6 +50,34 @@ class LoanModel {
     this.paymentId,
   });
 
+  factory LoanModel.fromJson(Map<String, dynamic> json) {
+    final statusStr = json['status']?.toString() ?? 'requested';
+    final parsedStatus = LoanStatus.values.firstWhere(
+      (s) => s.name == statusStr,
+      orElse: () => LoanStatus.requested,
+    );
+    return LoanModel(
+      loanId: json['loanId']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      userName: json['userName']?.toString() ?? '',
+      bookId: json['bookId']?.toString() ?? '',
+      bookTitle: json['bookTitle']?.toString() ?? '',
+      bookAuthor: json['bookAuthor']?.toString() ?? '',
+      bookCoverUrl: json['bookCoverUrl']?.toString() ?? '',
+      durationDays: (json['durationDays'] as num?)?.toInt() ?? 7,
+      requestedAt: DateTime.tryParse(json['requestedAt']?.toString() ?? '') ?? DateTime.now(),
+      approvedAt: json['approvedAt'] != null ? DateTime.tryParse(json['approvedAt'].toString()) : null,
+      borrowedAt: json['borrowedAt'] != null ? DateTime.tryParse(json['borrowedAt'].toString()) : null,
+      dueAt: json['dueAt'] != null ? DateTime.tryParse(json['dueAt'].toString()) : null,
+      returnedAt: json['returnedAt'] != null ? DateTime.tryParse(json['returnedAt'].toString()) : null,
+      status: parsedStatus,
+      approvedBy: json['approvedBy']?.toString(),
+      rejectionReason: json['rejectionReason']?.toString(),
+      accessCodeId: json['accessCodeId']?.toString(),
+      paymentId: json['paymentId']?.toString(),
+    );
+  }
+
   String get statusDisplayName {
     switch (status) {
       case LoanStatus.requested:

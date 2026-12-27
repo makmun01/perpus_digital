@@ -1,4 +1,4 @@
-package com.example.perpustakaan_digital
+package com.perpustakaandigital.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

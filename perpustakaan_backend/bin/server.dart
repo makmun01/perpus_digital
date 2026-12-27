@@ -56,18 +56,89 @@ Future<void> _handleRequest(HttpRequest request) async {
     // 2. Auth: Login
     if (path == '/api/auth/login' && method == 'POST') {
       final body = await _readBody(request);
-      final email = body['email']?.toString() ?? '';
+      final email = body['email']?.toString().trim() ?? '';
+      if (email.isEmpty) {
+        _sendJson(request, {'error': 'Email wajib diisi'}, status: HttpStatus.badRequest);
+        return;
+      }
       final users = db.getCollection('users');
-      final user = users.firstWhere(
-        (u) => u['email']?.toString().toLowerCase() == email.toLowerCase(),
-        orElse: () => {
-          'uid': 'user-${Random().nextInt(9999)}',
-          'name': email.split('@').first,
-          'email': email,
-          'role': 'member',
-          'memberNumber': 'LIB-MBR-2026-AUT',
-        },
-      );
+      final existing = users.where((u) => u['email']?.toString().toLowerCase() == email.toLowerCase()).toList();
+      if (existing.isNotEmpty) {
+        _sendJson(request, {'success': true, 'user': existing.first});
+        return;
+      }
+      final newUser = {
+        'uid': 'user-${DateTime.now().millisecondsSinceEpoch % 100000}',
+        'name': body['name']?.toString().isNotEmpty == true ? body['name'] : email.split('@').first,
+        'email': email,
+        'phone': body['phone'] ?? '081200000000',
+        'role': 'member',
+        'memberNumber': 'LIB-MBR-${DateTime.now().year}-${100 + Random().nextInt(900)}',
+        'avatarUrl': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
+        'createdAt': DateTime.now().toIso8601String(),
+        'isActive': true,
+      };
+      await db.insert('users', newUser);
+      _sendJson(request, {'success': true, 'user': newUser});
+      return;
+    }
+
+    // 2b. Auth: Register
+    if (path == '/api/auth/register' && method == 'POST') {
+      final body = await _readBody(request);
+      final email = body['email']?.toString().trim() ?? '';
+      final name = body['name']?.toString().trim() ?? '';
+      final phone = body['phone']?.toString().trim() ?? '';
+      if (email.isEmpty || name.isEmpty) {
+        _sendJson(request, {'error': 'Nama dan email wajib diisi'}, status: HttpStatus.badRequest);
+        return;
+      }
+      final users = db.getCollection('users');
+      final duplicate = users.any((u) => u['email']?.toString().toLowerCase() == email.toLowerCase());
+      if (duplicate) {
+        _sendJson(request, {'error': 'Email sudah terdaftar'}, status: HttpStatus.conflict);
+        return;
+      }
+      final newUser = {
+        'uid': 'user-${DateTime.now().millisecondsSinceEpoch % 100000}',
+        'name': name,
+        'email': email,
+        'phone': phone.isNotEmpty ? phone : '0812${Random().nextInt(89999999) + 10000000}',
+        'role': 'member',
+        'memberNumber': 'LIB-MBR-${DateTime.now().year}-${100 + Random().nextInt(900)}',
+        'avatarUrl': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
+        'createdAt': DateTime.now().toIso8601String(),
+        'isActive': true,
+      };
+      await db.insert('users', newUser);
+      await db.insert('notifications', {
+        'id': 'notif-${DateTime.now().millisecondsSinceEpoch}',
+        'userId': newUser['uid'],
+        'title': 'Selamat Datang di Perpustakaan Digital',
+        'message': 'Akun anggota ${newUser['memberNumber']} telah aktif. Silakan jelajahi katalog buku dan E-Book kami.',
+        'type': 'system',
+        'isRead': false,
+        'createdAt': DateTime.now().toIso8601String(),
+      });
+      _sendJson(request, {'success': true, 'user': newUser}, status: HttpStatus.created);
+      return;
+    }
+
+    // 2c. Users: Update Profile
+    if (path.startsWith('/api/users/') && method == 'PUT') {
+      final uid = path.split('/')[3];
+      final body = await _readBody(request);
+      final updated = await db.update('users', 'uid', uid, {
+        if (body['name'] != null) 'name': body['name'],
+        if (body['phone'] != null) 'phone': body['phone'],
+        if (body['email'] != null) 'email': body['email'],
+      });
+      if (!updated) {
+        _sendJson(request, {'error': 'Pengguna tidak ditemukan'}, status: HttpStatus.notFound);
+        return;
+      }
+      final users = db.getCollection('users');
+      final user = users.firstWhere((u) => u['uid'] == uid);
       _sendJson(request, {'success': true, 'user': user});
       return;
     }
@@ -173,6 +244,19 @@ Future<void> _handleRequest(HttpRequest request) async {
       final durationDays = body['durationDays'] as int? ?? 7;
 
       final bookId = body['bookId']?.toString() ?? '';
+      final userId = body['userId']?.toString() ?? 'user-001';
+      final loans = db.getCollection('loans');
+      final activeUserLoans = loans.where((l) =>
+          l['userId'] == userId &&
+          (l['status'] == 'requested' ||
+              l['status'] == 'approved' ||
+              l['status'] == 'ready_for_pickup' ||
+              l['status'] == 'borrowed')).length;
+      if (activeUserLoans >= 5) {
+        _sendJson(request, {'error': 'Batas maksimal 5 pinjaman aktif tercapai'}, status: HttpStatus.badRequest);
+        return;
+      }
+
       final books = db.getCollection('books');
       final book = books.firstWhere((b) => b['id'] == bookId, orElse: () => {});
 
@@ -204,16 +288,27 @@ Future<void> _handleRequest(HttpRequest request) async {
       final newPayment = {
         'paymentId': paymentId,
         'loanId': loanId,
-        'userId': body['userId'] ?? 'user-001',
+        'userId': userId,
         'userName': body['userName'] ?? 'Anggota',
         'amount': book['loanFee'] ?? 5000,
         'adminFee': 1000,
         'method': body['paymentMethod'] ?? 'qris',
-        'status': 'pending_verification',
+        'status': 'unpaid',
         'createdAt': now.toIso8601String(),
         'referenceCode': 'TRX-${Random().nextInt(99999)}',
       };
       await db.insert('payments', newPayment);
+
+      await db.insert('notifications', {
+        'id': 'notif-${now.millisecondsSinceEpoch}',
+        'userId': userId,
+        'title': 'Permintaan Peminjaman Dibuat',
+        'message': 'Peminjaman "${book['title']}" ($loanId) menunggu penyelesaian pembayaran.',
+        'type': 'loan',
+        'loanId': loanId,
+        'isRead': false,
+        'createdAt': now.toIso8601String(),
+      });
 
       _sendJson(request, {
         'success': true,
@@ -253,6 +348,17 @@ Future<void> _handleRequest(HttpRequest request) async {
         }
       }
 
+      await db.insert('notifications', {
+        'id': 'notif-${DateTime.now().millisecondsSinceEpoch}',
+        'userId': loan['userId'] ?? 'user-001',
+        'title': 'Buku Berhasil Dikembalikan',
+        'message': 'Pengembalian "${loan['bookTitle']}" ($loanId) telah dicatat. Terima kasih!',
+        'type': 'return',
+        'loanId': loanId,
+        'isRead': false,
+        'createdAt': DateTime.now().toIso8601String(),
+      });
+
       _sendJson(request, {'success': true, 'message': 'Buku berhasil dikembalikan'});
       return;
     }
@@ -261,6 +367,23 @@ Future<void> _handleRequest(HttpRequest request) async {
     if (path == '/api/payments' && method == 'GET') {
       final payments = db.getCollection('payments');
       _sendJson(request, {'total': payments.length, 'data': payments});
+      return;
+    }
+
+    // 9b. Payments: Submit Proof
+    if (path.startsWith('/api/payments/') && path.endsWith('/proof') && method == 'POST') {
+      final paymentId = path.split('/')[3];
+      final body = await _readBody(request);
+      final updated = await db.update('payments', 'paymentId', paymentId, {
+        'status': 'pending_verification',
+        'proofUrl': body['proofUrl'] ?? 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80',
+        'proofNote': body['note'] ?? 'Bukti pembayaran berhasil diunggah oleh anggota.',
+      });
+      if (!updated) {
+        _sendJson(request, {'error': 'Payment not found'}, status: HttpStatus.notFound);
+        return;
+      }
+      _sendJson(request, {'success': true, 'message': 'Bukti pembayaran dikirim'});
       return;
     }
 
@@ -310,6 +433,17 @@ Future<void> _handleRequest(HttpRequest request) async {
           'accessCodeId': newAccessCode['codeId'],
         });
 
+        await db.insert('notifications', {
+          'id': 'notif-${now.millisecondsSinceEpoch}',
+          'userId': payment['userId'],
+          'title': 'Pembayaran Lunas & Kode Akses Terbit',
+          'message': 'Pembayaran ${payment['paymentId']} disetujui. Kode Akses Anda: $codeRaw',
+          'type': 'payment',
+          'loanId': payment['loanId'],
+          'isRead': false,
+          'createdAt': now.toIso8601String(),
+        });
+
         _sendJson(request, {
           'success': true,
           'message': 'Pembayaran disetujui & kode akses diterbitkan',
@@ -325,8 +459,29 @@ Future<void> _handleRequest(HttpRequest request) async {
           'status': 'rejected',
           'rejectionReason': note,
         });
+        await db.insert('notifications', {
+          'id': 'notif-${now.millisecondsSinceEpoch}',
+          'userId': payment['userId'],
+          'title': 'Pembayaran Ditolak',
+          'message': 'Pembayaran ${payment['paymentId']} ditolak: $note',
+          'type': 'payment',
+          'loanId': payment['loanId'],
+          'isRead': false,
+          'createdAt': now.toIso8601String(),
+        });
         _sendJson(request, {'success': true, 'message': 'Pembayaran ditolak'});
       }
+      return;
+    }
+
+    // 10b. Access Codes: GET
+    if (path == '/api/access-codes' && method == 'GET') {
+      final userId = uri.queryParameters['user_id'];
+      var codes = db.getCollection('accessCodes');
+      if (userId != null) {
+        codes = codes.where((c) => c['userId'] == userId).toList();
+      }
+      _sendJson(request, {'total': codes.length, 'data': codes});
       return;
     }
 
@@ -359,7 +514,26 @@ Future<void> _handleRequest(HttpRequest request) async {
       return;
     }
 
-    // 12. Stats
+    // 12. Notifications: GET & PUT
+    if (path == '/api/notifications' && method == 'GET') {
+      final userId = uri.queryParameters['user_id'];
+      var notifs = db.getCollection('notifications');
+      if (userId != null) {
+        notifs = notifs.where((n) => n['userId'] == userId).toList();
+      }
+      notifs = notifs.reversed.toList();
+      _sendJson(request, {'total': notifs.length, 'data': notifs});
+      return;
+    }
+
+    if (path.startsWith('/api/notifications/') && path.endsWith('/read') && method == 'PUT') {
+      final id = path.split('/')[3];
+      final updated = await db.update('notifications', 'id', id, {'isRead': true});
+      _sendJson(request, {'success': updated});
+      return;
+    }
+
+    // 13. Stats
     if (path == '/api/stats' && method == 'GET') {
       final books = db.getCollection('books');
       final loans = db.getCollection('loans');

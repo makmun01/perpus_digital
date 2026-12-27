@@ -122,13 +122,18 @@ class _MemberLoansTabState extends State<MemberLoansTab> with SingleTickerProvid
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'ID: ${loan.loanId}',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.accentSky,
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        'ID: ${loan.loanId}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.accentSky,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     StatusBadge.loanStatus(loan.status),
                   ],
                 ),
@@ -170,7 +175,7 @@ class _MemberLoansTabState extends State<MemberLoansTab> with SingleTickerProvid
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Durasi: ${loan.durationDays} Hari',
+                            'Durasi: ${loan.durationDays} Hari${loan.dueAt != null ? " • Batas: ${loan.dueAt!.day}/${loan.dueAt!.month}/${loan.dueAt!.year}" : ""}',
                             style: AppTypography.labelSmall.copyWith(color: AppColors.primaryNavy),
                           ),
                         ],
@@ -202,6 +207,45 @@ class _MemberLoansTabState extends State<MemberLoansTab> with SingleTickerProvid
                                 loan: loan,
                                 appState: widget.appState,
                               ),
+                            ),
+                          );
+                        },
+                      ),
+                    ] else if (loan.status == LoanStatus.borrowed || loan.status == LoanStatus.overdue) ...[
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.success,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.assignment_return_rounded, size: 16),
+                        label: const Text('Ajukan Pengembalian', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Konfirmasi Pengembalian'),
+                              content: Text('Ajukan pengembalian buku "${loan.bookTitle}" sekarang?'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx),
+                                  child: const Text('Batal'),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(ctx);
+                                    widget.appState.returnBook(loan.loanId);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Pengembalian buku berhasil dicatat!'),
+                                        backgroundColor: AppColors.success,
+                                      ),
+                                    );
+                                  },
+                                  child: const Text('Kembalikan'),
+                                ),
+                              ],
                             ),
                           );
                         },

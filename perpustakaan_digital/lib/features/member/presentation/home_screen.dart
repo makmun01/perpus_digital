@@ -7,6 +7,7 @@ import '../../../core/models/loan_model.dart';
 import 'search_book_screen.dart';
 import 'book_detail_screen.dart';
 import 'access_code_screen.dart';
+import 'notifications_screen.dart';
 import 'payment_status_screen.dart';
 import 'login_screen.dart';
 
@@ -40,8 +41,7 @@ class HomeScreen extends StatelessWidget {
           body: SafeArea(
             child: RefreshIndicator(
               onRefresh: () async {
-                // Simulated pull-to-refresh
-                await Future.delayed(const Duration(milliseconds: 400));
+                await appState.syncFromBackend();
               },
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -86,17 +86,21 @@ class HomeScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 14),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
                                       children: [
-                                        Text(
-                                          'Selamat Datang,',
-                                          style: AppTypography.bodySmall.copyWith(
-                                            color: AppColors.textSecondary,
+                                        Flexible(
+                                          child: Text(
+                                            'Selamat Datang,',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.bodySmall.copyWith(
+                                              color: AppColors.textSecondary,
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(width: 4),
@@ -119,9 +123,51 @@ class HomeScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              // Notification Bell Icon with Unread Badge
+                              IconButton(
+                                tooltip: 'Notifikasi',
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => NotificationsScreen(appState: appState),
+                                    ),
+                                  );
+                                },
+                                icon: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    const Icon(
+                                      Icons.notifications_none_rounded,
+                                      color: AppColors.primaryNavy,
+                                      size: 26,
+                                    ),
+                                    if (appState.unreadNotificationCount > 0)
+                                      Positioned(
+                                        top: -2,
+                                        right: -2,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(4),
+                                          decoration: const BoxDecoration(
+                                            color: AppColors.danger,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Text(
+                                            '${appState.unreadNotificationCount}',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
                               // Interactive Account / Profile Switcher Pill
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                                 decoration: BoxDecoration(
                                   color: AppColors.accentLight,
                                   borderRadius: BorderRadius.circular(20),
@@ -137,7 +183,7 @@ class HomeScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'Ganti Akun',
+                                      'Akun',
                                       style: AppTypography.labelSmall.copyWith(
                                         color: AppColors.accentSky,
                                         fontWeight: FontWeight.bold,
@@ -184,13 +230,17 @@ class HomeScreen extends StatelessWidget {
                               size: 22,
                             ),
                             const SizedBox(width: 12),
-                            Text(
-                              'Cari judul, penulis, atau ISBN...',
-                              style: AppTypography.bodyMedium.copyWith(
-                                color: AppColors.textMuted,
+                            Expanded(
+                              child: Text(
+                                'Cari judul, penulis, atau ISBN...',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodyMedium.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
                               ),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
@@ -307,12 +357,17 @@ class HomeScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Kategori Populer',
-                        style: AppTypography.headlineSmall.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          'Kategori Populer',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.headlineSmall.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: onNavigateToCatalog,
                         child: Text(
@@ -332,7 +387,7 @@ class HomeScreen extends StatelessWidget {
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     scrollDirection: Axis.horizontal,
-                    itemCount: AppStateProvider().filteredBooks.isNotEmpty ? 6 : 4,
+                    itemCount: appState.filteredBooks.isNotEmpty ? 6 : 4,
                     separatorBuilder: (_, __) => const SizedBox(width: 10),
                     itemBuilder: (context, index) {
                       final categories = [
@@ -376,12 +431,17 @@ class HomeScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Buku Paling Populer',
-                        style: AppTypography.headlineSmall.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          'Buku Paling Populer',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.headlineSmall.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: onNavigateToCatalog,
                         child: Text(
@@ -451,7 +511,7 @@ class HomeScreen extends StatelessWidget {
                       crossAxisCount: 2,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
-                      childAspectRatio: 0.62,
+                      childAspectRatio: 0.56,
                     ),
                     itemCount: newArrivals.length,
                     itemBuilder: (context, index) {

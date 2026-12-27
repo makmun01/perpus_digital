@@ -2,9 +2,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/book_model.dart';
 import '../models/loan_model.dart';
+import '../models/notification_model.dart';
 import '../models/payment_model.dart';
 import '../models/access_code_model.dart';
 import '../models/user_model.dart';
+import 'api_service.dart';
 import 'mock_database_service.dart';
 
 class AppStateScope extends InheritedNotifier<AppStateProvider> {
@@ -35,10 +37,21 @@ class AppStateProvider extends ChangeNotifier {
   String _selectedCategory = 'Semua Kategori';
   bool _onlyAvailableFilter = false;
 
-  // Loans, Payments, Access Codes
+  // Loans, Payments, Access Codes, Notifications
   List<LoanModel> _loans = [];
   List<PaymentModel> _payments = [];
   List<AccessCodeModel> _accessCodes = [];
+  List<NotificationModel> _notifications = [];
+
+  // Backend & App Settings state
+  final ApiService _api = ApiService();
+  bool _isBackendOnline = false;
+  bool _isSyncing = false;
+  String? _lastSyncError;
+  bool _notificationsEnabled = true;
+  bool _dueReminderEnabled = true;
+  double _ebookFontSize = 16.0;
+  String _ebookThemeMode = 'light'; // 'light', 'sepia', 'dark'
 
   // Temporary loan creation workflow state (for member flow)
   BookModel? _activeBorrowBook;
@@ -49,6 +62,7 @@ class AppStateProvider extends ChangeNotifier {
 
   AppStateProvider() {
     _initializeData();
+    syncFromBackend();
   }
 
   void _initializeData() {
@@ -61,6 +75,7 @@ class AppStateProvider extends ChangeNotifier {
     _loans = List.from(MockDatabaseService.initialLoans);
     _payments = List.from(MockDatabaseService.initialPayments);
     _accessCodes = List.from(MockDatabaseService.initialAccessCodes);
+    _notifications = List.from(MockDatabaseService.initialNotifications);
   }
 
   // Helper to parse human-friendly capitalized name from an email address
@@ -93,6 +108,19 @@ class AppStateProvider extends ChangeNotifier {
   List<LoanModel> get allLoans => _loans;
   List<PaymentModel> get allPayments => _payments;
   List<AccessCodeModel> get allAccessCodes => _accessCodes;
+  List<NotificationModel> get memberNotifications =>
+      _notifications.where((n) => n.userId == _currentUser.uid).toList();
+  int get unreadNotificationCount =>
+      memberNotifications.where((n) => !n.isRead).length;
+
+  bool get isBackendOnline => _isBackendOnline;
+  bool get isSyncing => _isSyncing;
+  String? get lastSyncError => _lastSyncError;
+  String get apiBaseUrl => _api.baseUrl;
+  bool get notificationsEnabled => _notificationsEnabled;
+  bool get dueReminderEnabled => _dueReminderEnabled;
+  double get ebookFontSize => _ebookFontSize;
+  String get ebookThemeMode => _ebookThemeMode;
 
   BookModel? get activeBorrowBook => _activeBorrowBook;
   int get selectedDurationDays => _selectedDurationDays;
@@ -192,6 +220,59 @@ class AppStateProvider extends ChangeNotifier {
     _lastMemberUser = _currentUser;
     _isAuthenticated = true;
     notifyListeners();
+
+    // Sync with backend in background
+    _api.loginUser(
+      email: _currentUser.email,
+      name: _currentUser.name,
+      phone: _currentUser.phone,
+    ).then((res) {
+      if (res != null && res['user'] is Map) {
+        final serverUser = UserModel.fromJson(Map<String, dynamic>.from(res['user'] as Map));
+        if (!serverUser.isAdmin) {
+          _currentUser = serverUser;
+          _lastMemberUser = serverUser;
+          final idx = _users.indexWhere((u) => u.email.toLowerCase() == serverUser.email.toLowerCase());
+          if (idx != -1) {
+            _users[idx] = serverUser;
+          } else {
+            _users.add(serverUser);
+          }
+          syncFromBackend();
+        }
+      }
+    });
+  }
+
+  Future<String?> registerMember({
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    final res = await _api.registerMember(name: name, email: email, phone: phone);
+    if (res != null && res['error'] != null) {
+      return res['error'].toString();
+    }
+    if (res != null && res['user'] is Map) {
+      final serverUser = UserModel.fromJson(Map<String, dynamic>.from(res['user'] as Map));
+      _users.add(serverUser);
+      _currentUser = serverUser;
+      _lastMemberUser = serverUser;
+      _isAuthenticated = true;
+      await syncFromBackend();
+      notifyListeners();
+      return null;
+    }
+
+    // Offline fallback
+    loginMember(email: email, name: name, phone: phone);
+    _addLocalNotification(
+      userId: _currentUser.uid,
+      title: 'Selamat Datang di Perpustakaan Digital',
+      message: 'Akun anggota ${_currentUser.memberNumber} berhasil didaftarkan.',
+      type: NotificationType.system,
+    );
+    return null;
   }
 
   void selectMemberAccount(UserModel user) {
@@ -233,6 +314,12 @@ class AppStateProvider extends ChangeNotifier {
       _lastMemberUser = _currentUser;
     }
     notifyListeners();
+    _api.updateUserProfile(
+      uid: _currentUser.uid,
+      name: _currentUser.name,
+      phone: _currentUser.phone,
+      email: _currentUser.email,
+    );
   }
 
   void switchRole() {
@@ -295,7 +382,16 @@ class AppStateProvider extends ChangeNotifier {
 
   // Creates the loan request and associated payment record
   LoanModel submitLoanRequest() {
-    final book = _activeBorrowBook!;
+    final book = _activeBorrowBook;
+    if (book == null) {
+      throw StateError('Tidak ada buku yang dipilih untuk dipinjam.');
+    }
+    if (!book.isAvailable) {
+      throw StateError('Stok buku "${book.title}" sedang habis.');
+    }
+    if (memberActiveLoans.length >= 5) {
+      throw StateError('Batas maksimal 5 pinjaman aktif telah tercapai.');
+    }
     final now = DateTime.now();
     final loanId = 'PJ-${now.year}-${(1000 + Random().nextInt(9000))}';
     final paymentId = 'PAY-${now.year}-${(1000 + Random().nextInt(9000))}';
@@ -346,6 +442,35 @@ class AppStateProvider extends ChangeNotifier {
       }
     }
 
+    _addLocalNotification(
+      userId: _currentUser.uid,
+      title: 'Permintaan Peminjaman Dibuat',
+      message: 'Peminjaman "${book.title}" ($loanId) menunggu penyelesaian pembayaran.',
+      type: NotificationType.loan,
+      loanId: loanId,
+    );
+
+    // Sync loan creation with backend
+    _api.createLoan(
+      userId: _currentUser.uid,
+      userName: _currentUser.name,
+      bookId: book.id,
+      durationDays: _selectedDurationDays,
+      paymentMethod: _selectedPaymentMethod.name,
+    ).then((res) {
+      if (res != null && res['loan'] is Map && res['payment'] is Map) {
+        final serverLoan = LoanModel.fromJson(Map<String, dynamic>.from(res['loan'] as Map));
+        final serverPay = PaymentModel.fromJson(Map<String, dynamic>.from(res['payment'] as Map));
+        final lIdx = _loans.indexWhere((l) => l.loanId == loanId);
+        if (lIdx != -1) _loans[lIdx] = serverLoan;
+        final pIdx = _payments.indexWhere((p) => p.paymentId == paymentId);
+        if (pIdx != -1) _payments[pIdx] = serverPay;
+        if (_currentCreatedLoan?.loanId == loanId) _currentCreatedLoan = serverLoan;
+        if (_currentCreatedPayment?.paymentId == paymentId) _currentCreatedPayment = serverPay;
+        notifyListeners();
+      }
+    });
+
     notifyListeners();
     return newLoan;
   }
@@ -362,6 +487,7 @@ class AppStateProvider extends ChangeNotifier {
       if (_currentCreatedPayment?.paymentId == paymentId) {
         _currentCreatedPayment = _payments[index];
       }
+      _api.submitPaymentProof(paymentId: paymentId, note: note);
       notifyListeners();
     }
   }
@@ -406,6 +532,13 @@ class AppStateProvider extends ChangeNotifier {
           accessCodeId: accessCode.codeId,
         );
       }
+      _addLocalNotification(
+        userId: payment.userId,
+        title: 'Pembayaran Lunas & Kode Akses Terbit',
+        message: 'Pembayaran ${payment.paymentId} disetujui. Kode Akses Anda: $codeRaw',
+        type: NotificationType.payment,
+        loanId: payment.loanId,
+      );
     } else {
       _payments[pIndex] = payment.copyWith(
         status: PaymentStatus.rejected,
@@ -420,7 +553,21 @@ class AppStateProvider extends ChangeNotifier {
           rejectionReason: note ?? 'Pembayaran diverifikasi tidak valid.',
         );
       }
+      _addLocalNotification(
+        userId: payment.userId,
+        title: 'Pembayaran Ditolak',
+        message: 'Pembayaran ${payment.paymentId} ditolak: ${note ?? "Bukti tidak valid."}',
+        type: NotificationType.payment,
+        loanId: payment.loanId,
+      );
     }
+
+    _api.verifyPayment(
+      paymentId: paymentId,
+      isApproved: isApproved,
+      note: note,
+      verifiedBy: _currentUser.name,
+    );
 
     if (_currentCreatedPayment?.paymentId == paymentId) {
       _currentCreatedPayment = _payments[pIndex];
@@ -456,6 +603,7 @@ class AppStateProvider extends ChangeNotifier {
       );
     }
 
+    _api.validateAccessCode(code);
     notifyListeners();
     return true;
   }
@@ -466,6 +614,11 @@ class AppStateProvider extends ChangeNotifier {
     if (loanIndex == -1) return;
 
     final loan = _loans[loanIndex];
+    if (loan.status != LoanStatus.borrowed &&
+        loan.status != LoanStatus.overdue &&
+        loan.status != LoanStatus.ready_for_pickup) {
+      return;
+    }
     final now = DateTime.now();
 
     _loans[loanIndex] = loan.copyWith(
@@ -482,12 +635,22 @@ class AppStateProvider extends ChangeNotifier {
       );
     }
 
+    _addLocalNotification(
+      userId: loan.userId,
+      title: 'Buku Berhasil Dikembalikan',
+      message: 'Pengembalian "${loan.bookTitle}" ($loanId) telah dicatat. Terima kasih!',
+      type: NotificationType.returnBook,
+      loanId: loanId,
+    );
+
+    _api.returnBook(loanId);
     notifyListeners();
   }
 
   // 4. Book Management CRUD
   void addBook(BookModel newBook) {
     _books.insert(0, newBook);
+    _api.createBook(newBook.toJson());
     notifyListeners();
   }
 
@@ -495,12 +658,14 @@ class AppStateProvider extends ChangeNotifier {
     final index = _books.indexWhere((b) => b.id == updatedBook.id);
     if (index != -1) {
       _books[index] = updatedBook;
+      _api.updateBook(updatedBook.id, updatedBook.toJson());
       notifyListeners();
     }
   }
 
   void deleteBook(String bookId) {
     _books.removeWhere((b) => b.id == bookId);
+    _api.deleteBook(bookId);
     notifyListeners();
   }
 
@@ -548,6 +713,144 @@ class AppStateProvider extends ChangeNotifier {
       return _accessCodes.firstWhere((c) => c.loanId == loanId);
     } catch (_) {
       return null;
+    }
+  }
+
+  // --- E-Book Access Rules (PRD Section 4 & 14) ---
+  bool canReadEbook(BookModel book) {
+    if (!book.isEbook) return false;
+    if (_currentUser.isAdmin) return true;
+    return memberLoans.any((loan) =>
+        loan.bookId == book.id &&
+        (loan.status == LoanStatus.ready_for_pickup ||
+            loan.status == LoanStatus.borrowed ||
+            loan.status == LoanStatus.approved));
+  }
+
+  // --- Notifications ---
+  void _addLocalNotification({
+    required String userId,
+    required String title,
+    required String message,
+    required NotificationType type,
+    String? loanId,
+  }) {
+    if (!_notificationsEnabled) return;
+    _notifications.insert(
+      0,
+      NotificationModel(
+        id: 'notif-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(999)}',
+        userId: userId,
+        title: title,
+        message: message,
+        type: type,
+        loanId: loanId,
+        isRead: false,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+
+  void markNotificationRead(String id) {
+    final idx = _notifications.indexWhere((n) => n.id == id);
+    if (idx != -1) {
+      _notifications[idx] = _notifications[idx].copyWith(isRead: true);
+      _api.markNotificationRead(id);
+      notifyListeners();
+    }
+  }
+
+  void markAllNotificationsRead() {
+    for (int i = 0; i < _notifications.length; i++) {
+      if (_notifications[i].userId == _currentUser.uid && !_notifications[i].isRead) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+        _api.markNotificationRead(_notifications[i].id);
+      }
+    }
+    notifyListeners();
+  }
+
+  // --- App Settings ---
+  void setNotificationsEnabled(bool enabled) {
+    _notificationsEnabled = enabled;
+    notifyListeners();
+  }
+
+  void setDueReminderEnabled(bool enabled) {
+    _dueReminderEnabled = enabled;
+    notifyListeners();
+  }
+
+  void setEbookFontSize(double size) {
+    _ebookFontSize = size.clamp(12.0, 24.0);
+    notifyListeners();
+  }
+
+  void setEbookThemeMode(String mode) {
+    _ebookThemeMode = mode;
+    notifyListeners();
+  }
+
+  Future<bool> updateBackendUrl(String? url) async {
+    _api.setCustomBaseUrl(url);
+    return await syncFromBackend();
+  }
+
+  // --- Backend Sync ---
+  Future<bool> syncFromBackend() async {
+    _isSyncing = true;
+    notifyListeners();
+
+    final online = await _api.checkBackendHealth();
+    _isBackendOnline = online;
+    if (!online) {
+      _lastSyncError = _api.lastError ?? 'Server backend tidak terjangkau';
+      _isSyncing = false;
+      notifyListeners();
+      return false;
+    }
+
+    try {
+      final results = await Future.wait([
+        _api.fetchBooks(),
+        _api.fetchLoans(),
+        _api.fetchPayments(),
+        _api.fetchAccessCodes(),
+        _api.fetchNotifications(userId: _currentUser.uid),
+      ]);
+
+      final booksRaw = results[0];
+      if (booksRaw != null && booksRaw.isNotEmpty) {
+        _books = booksRaw.map(BookModel.fromJson).toList();
+      }
+      final loansRaw = results[1];
+      if (loansRaw != null) {
+        _loans = loansRaw.map(LoanModel.fromJson).toList();
+      }
+      final paymentsRaw = results[2];
+      if (paymentsRaw != null) {
+        _payments = paymentsRaw.map(PaymentModel.fromJson).toList();
+      }
+      final codesRaw = results[3];
+      if (codesRaw != null) {
+        _accessCodes = codesRaw.map(AccessCodeModel.fromJson).toList();
+      }
+      final notifsRaw = results[4];
+      if (notifsRaw != null) {
+        final serverNotifs = notifsRaw.map(NotificationModel.fromJson).toList();
+        _notifications.removeWhere((n) => n.userId == _currentUser.uid);
+        _notifications.insertAll(0, serverNotifs);
+      }
+
+      _lastSyncError = null;
+      _isSyncing = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _lastSyncError = 'Gagal sinkronisasi data: $e';
+      _isSyncing = false;
+      notifyListeners();
+      return false;
     }
   }
 }

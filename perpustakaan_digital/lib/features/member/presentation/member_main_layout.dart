@@ -63,7 +63,14 @@ class _MemberMainLayoutState extends State<MemberMainLayout> {
       ProfileScreen(appState: widget.appState),
     ];
 
-    return Scaffold(
+    return PopScope(
+      canPop: _currentIndex == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _currentIndex != 0) {
+          navigateToTab(0);
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
@@ -121,6 +128,7 @@ class _MemberMainLayoutState extends State<MemberMainLayout> {
           ),
         ),
       ),
+    ),
     );
   }
 

@@ -117,16 +117,18 @@ class BookCardGrid extends StatelessWidget {
               ),
               // Book Details
               Expanded(
-                flex: 8,
+                flex: 9,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
@@ -143,14 +145,14 @@ class BookCardGrid extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
                             book.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.titleMedium.copyWith(
                               fontWeight: FontWeight.w700,
-                              height: 1.25,
+                              height: 1.2,
                               color: AppColors.textPrimary,
                             ),
                           ),
@@ -165,16 +167,22 @@ class BookCardGrid extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Rp ${book.loanFee}/pinjam',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.primaryNavy,
-                              fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: Text(
+                              'Rp ${book.loanFee}/pinjam',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.primaryNavy,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 4),
                           const Icon(
                             Icons.arrow_forward_rounded,
                             size: 16,

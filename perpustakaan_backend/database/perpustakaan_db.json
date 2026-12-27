@@ -83,7 +83,22 @@
       "isActive": true,
       "rating": 4.9,
       "pageCount": 464,
-      "loanFee": 5000
+      "loanFee": 5000,
+      "isEbook": true,
+      "ebookChapters": [
+        {
+          "title": "Bab 1: Kode yang Bersih (Clean Code)",
+          "content": "Kode yang bersih tidak terjadi begitu saja. Ia membutuhkan disiplin, perhatian terhadap detail, dan rasa tanggung jawab terhadap pengembang berikutnya yang akan membaca kode kita.\n\nSalah satu prinsip utama dalam Clean Code adalah keterbacaan. Kode lebih sering dibaca daripada ditulis. Oleh karena itu, memilih nama variabel, fungsi, dan kelas yang bermakna adalah investasi jangka panjang yang sangat berharga.\n\nFungsi sebaiknya kecil, fokus pada satu tugas (Single Responsibility), dan memiliki tingkat abstraksi yang seragam. Hindari efek samping tersembunyi yang dapat membingungkan pemanggil fungsi."
+        },
+        {
+          "title": "Bab 2: Penamaan yang Bermakna",
+          "content": "Gunakan nama yang mengungkapkan niat (intention-revealing names). Jika sebuah variabel membutuhkan komentar untuk menjelaskan fungsinya, maka nama variabel tersebut belum cukup baik.\n\nHindari singkatan yang ambigu dan gunakan istilah dari domain masalah yang sama secara konsisten di seluruh basis kode. Misalnya, jangan mencampur istilah 'fetch', 'retrieve', dan 'get' untuk konsep yang sama dalam satu modul."
+        },
+        {
+          "title": "Bab 3: Pengujian Unit dan Refaktorisasi",
+          "content": "Tanpa unit test yang andal, refaktorisasi menjadi berisiko. Pengujian otomatis memberi kita kepercayaan diri untuk memperbaiki desain kode tanpa takut merusak fungsionalitas yang sudah berjalan.\n\nTerapkan aturan Boy Scout Rule: tinggalkan kode dalam keadaan lebih bersih daripada saat Anda pertama kali menemukannya."
+        }
+      ]
     },
     {
       "id": "book-002",
@@ -100,7 +115,18 @@
       "isActive": true,
       "rating": 4.9,
       "pageCount": 352,
-      "loanFee": 4000
+      "loanFee": 4000,
+      "isEbook": true,
+      "ebookChapters": [
+        {
+          "title": "Bab 1: Kekuatan Kebiasaan Kecil",
+          "content": "Perubahan kecil yang dilakukan secara konsisten setiap hari menghasilkan dampak luar biasa dalam jangka panjang. Peningkatan 1% setiap hari akan menghasilkan pertumbuhan lebih dari 37 kali lipat dalam satu tahun.\n\nKebiasaan adalah bunga majemuk dari pengembangan diri. Sama seperti uang yang berlipat ganda melalui bunga majemuk, efek kebiasaan Anda berlipat ganda seiring pengulangan."
+        },
+        {
+          "title": "Bab 2: Empat Hukum Perubahan Perilaku",
+          "content": "Setiap kebiasaan dibentuk melalui empat tahap: Petunjuk (Cue), Keinginan (Craving), Respons (Response), dan Imbalan (Reward).\n\nUntuk membangun kebiasaan baik: jadikan terlihat jelas, menarik, mudah dilakukan, dan memuaskan. Sebaliknya, untuk menghentikan kebiasaan buruk: jadikan tak terlihat, tidak menarik, sulit dilakukan, dan tidak memuaskan."
+        }
+      ]
     },
     {
       "id": "book-003",
@@ -134,7 +160,18 @@
       "isActive": true,
       "rating": 5.0,
       "pageCount": 616,
-      "loanFee": 7500
+      "loanFee": 7500,
+      "isEbook": true,
+      "ebookChapters": [
+        {
+          "title": "Bab 1: Sistem Data yang Andal, Terukur, dan Mudah Dipelihara",
+          "content": "Aplikasi modern umumnya bersifat data-intensive, bukan compute-intensive. Tantangan utamanya adalah volume data, kompleksitas data, dan kecepatan perubahan data.\n\nTiga pilar utama sistem data adalah Reliability (tetap bekerja benar meski ada kegagalan), Scalability (mampu menangani pertumbuhan beban), dan Maintainability (mudah dioperasikan dan dikembangkan oleh tim)."
+        },
+        {
+          "title": "Bab 2: Replikasi dan Partisi Data",
+          "content": "Replikasi menyimpan salinan data yang sama di beberapa node untuk ketersediaan tinggi dan latensi rendah. Partisi (sharding) memecah dataset besar ke beberapa node agar beban baca dan tulis dapat tersebar merata."
+        }
+      ]
     },
     {
       "id": "book-005",
@@ -151,7 +188,14 @@
       "isActive": true,
       "rating": 4.7,
       "pageCount": 268,
-      "loanFee": 5000
+      "loanFee": 5000,
+      "isEbook": true,
+      "ebookChapters": [
+        {
+          "title": "Bab 1: Tidak Ada Orang yang Benar-Benar Gila",
+          "content": "Keputusan keuangan setiap orang dipengaruhi oleh pengalaman hidup unik yang mereka alami. Apa yang tampak tidak masuk akal bagi satu orang bisa terasa sangat logis bagi orang lain berdasarkan latar belakang ekonomi mereka.\n\nKesuksesan finansial lebih banyak ditentukan oleh perilaku daripada kecerdasan teknis."
+        }
+      ]
     },
     {
       "id": "book-006",
@@ -168,7 +212,14 @@
       "isActive": true,
       "rating": 4.9,
       "pageCount": 529,
-      "loanFee": 3500
+      "loanFee": 3500,
+      "isEbook": true,
+      "ebookChapters": [
+        {
+          "title": "Bab 1: Sepuluh Anak Baru di SD Muhammadiyah",
+          "content": "Pagi itu di Pulau Belitung, sembilan anak dengan semangat luar biasa menunggu kehadiran murid kesepuluh agar sekolah mereka tidak ditutup. Ketika Harun akhirnya datang, sorak gembira pecah.\n\nDari bangku kayu sederhana itulah perjalanan mimpi, persahabatan, dan perjuangan meraih ilmu dimulai."
+        }
+      ]
     },
     {
       "id": "book-007",
@@ -235,6 +286,28 @@
       "expiresAt": "2026-11-28T15:05:00Z",
       "status": "active",
       "qrPayload": "https://perpustakaan.id/validate?code=LIB-8924-XQ&loan=PJ-2026-0842"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-001",
+      "userId": "user-001",
+      "title": "Pembayaran Lunas & Kode Akses Terbit",
+      "message": "Pembayaran PAY-2026-001 untuk buku Clean Code telah diverifikasi. Kode Akses Anda: LIB-8924-XQ.",
+      "type": "payment",
+      "loanId": "PJ-2026-0842",
+      "isRead": false,
+      "createdAt": "2026-11-18T15:05:00Z"
+    },
+    {
+      "id": "notif-002",
+      "userId": "user-001",
+      "title": "Pengingat Batas Pengambilan",
+      "message": "Segera ambil buku Clean Code di meja layanan perpustakaan sebelum masa berlaku kode akses berakhir.",
+      "type": "reminder",
+      "loanId": "PJ-2026-0842",
+      "isRead": false,
+      "createdAt": "2026-11-19T09:00:00Z"
     }
   ],
   "auditLogs": [

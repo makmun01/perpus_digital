@@ -45,6 +45,35 @@ class PaymentModel {
     this.referenceCode,
   });
 
+  factory PaymentModel.fromJson(Map<String, dynamic> json) {
+    final methodStr = json['method']?.toString() ?? 'qris';
+    final parsedMethod = PaymentMethod.values.firstWhere(
+      (m) => m.name == methodStr,
+      orElse: () => PaymentMethod.qris,
+    );
+    final statusStr = json['status']?.toString() ?? 'unpaid';
+    final parsedStatus = PaymentStatus.values.firstWhere(
+      (s) => s.name == statusStr,
+      orElse: () => PaymentStatus.unpaid,
+    );
+    return PaymentModel(
+      paymentId: json['paymentId']?.toString() ?? '',
+      loanId: json['loanId']?.toString() ?? '',
+      userId: json['userId']?.toString() ?? '',
+      userName: json['userName']?.toString() ?? '',
+      amount: (json['amount'] as num?)?.toInt() ?? 5000,
+      adminFee: (json['adminFee'] as num?)?.toInt() ?? 1000,
+      method: parsedMethod,
+      status: parsedStatus,
+      proofUrl: json['proofUrl']?.toString(),
+      proofNote: json['proofNote']?.toString(),
+      verifiedBy: json['verifiedBy']?.toString(),
+      verifiedAt: json['verifiedAt'] != null ? DateTime.tryParse(json['verifiedAt'].toString()) : null,
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
+      referenceCode: json['referenceCode']?.toString(),
+    );
+  }
+
   int get totalAmount => amount + adminFee;
 
   String get methodDisplayName {

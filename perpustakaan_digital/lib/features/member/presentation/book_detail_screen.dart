@@ -5,6 +5,7 @@ import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/models/book_model.dart';
 import '../../../core/services/app_state_provider.dart';
+import 'ebook_reader_screen.dart';
 import 'loan_duration_screen.dart';
 
 class BookDetailScreen extends StatelessWidget {
@@ -262,6 +263,62 @@ class BookDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (book.isEbook) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.accentLight.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.accentSky.withValues(alpha: 0.5)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.menu_book_rounded, color: AppColors.primaryNavy, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Versi Buku Digital (E-Book)',
+                          style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      appState.canReadEbook(book)
+                          ? 'Anda memiliki hak akses aktif untuk membaca E-Book ini.'
+                          : 'Akses E-Book tersedia setelah pengajuan peminjaman disetujui dan lunas.',
+                      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 12),
+                    CustomButton(
+                      text: appState.canReadEbook(book) ? 'Baca E-Book Sekarang' : 'Akses E-Book Terkunci',
+                      icon: appState.canReadEbook(book) ? Icons.chrome_reader_mode_rounded : Icons.lock_outline_rounded,
+                      variant: ButtonVariant.secondary,
+                      onPressed: () {
+                        if (appState.canReadEbook(book)) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EbookReaderScreen(book: book, appState: appState),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Ajukan peminjaman & selesaikan pembayaran untuk membuka E-Book ini.'),
+                              backgroundColor: AppColors.warning,
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

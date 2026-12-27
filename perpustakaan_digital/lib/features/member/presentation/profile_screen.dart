@@ -7,6 +7,8 @@ import '../../../core/models/loan_model.dart';
 import '../../../core/services/app_state_provider.dart';
 import '../../admin/presentation/admin_login_screen.dart';
 import 'login_screen.dart';
+import 'notifications_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   final AppStateProvider appState;
@@ -198,12 +200,13 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 20),
 
             // Settings & Profile Info Tile List
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
+            Material(
+              color: AppColors.surface,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                side: const BorderSide(color: AppColors.border),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   _buildListTile(
@@ -216,8 +219,29 @@ class ProfileScreen extends StatelessWidget {
                   _buildListTile(
                     icon: Icons.notifications_none_rounded,
                     title: 'Notifikasi Peminjaman',
-                    subtitle: 'Pengingat jatuh tempo aktif',
-                    onTap: () => _showNotificationSettingsDialog(context),
+                    subtitle: '${appState.unreadNotificationCount} belum dibaca',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => NotificationsScreen(appState: appState),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1, color: AppColors.border),
+                  _buildListTile(
+                    icon: Icons.settings_outlined,
+                    title: 'Pengaturan Aplikasi',
+                    subtitle: 'Server backend, pembaca E-Book & preferensi',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => SettingsScreen(appState: appState),
+                        ),
+                      );
+                    },
                   ),
                   const Divider(height: 1, color: AppColors.border),
                   _buildListTile(
@@ -543,75 +567,6 @@ class ProfileScreen extends StatelessWidget {
       subtitle: Text(subtitle, style: AppTypography.bodySmall),
       trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
       onTap: onTap,
-    );
-  }
-
-  void _showNotificationSettingsDialog(BuildContext context) {
-    bool dueReminder = true;
-    bool paymentUpdates = true;
-    bool newBookAlerts = false;
-
-    showDialog(
-      context: context,
-      builder: (dialogCtx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Row(
-            children: [
-              Icon(Icons.notifications_active_outlined, color: AppColors.primary),
-              SizedBox(width: 8),
-              Expanded(child: Text('Notifikasi Peminjaman')),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Pengingat Jatuh Tempo', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Notifikasi H-1 sebelum batas pengembalian', style: TextStyle(fontSize: 12)),
-                value: dueReminder,
-                activeThumbColor: AppColors.primary,
-                onChanged: (val) => setDialogState(() => dueReminder = val),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Status Pembayaran & Kode Akses', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Info saat pembayaran diverifikasi admin', style: TextStyle(fontSize: 12)),
-                value: paymentUpdates,
-                activeThumbColor: AppColors.primary,
-                onChanged: (val) => setDialogState(() => paymentUpdates = val),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Info Koleksi Buku Baru', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Pemberitahuan buku terbaru di katalog', style: TextStyle(fontSize: 12)),
-                value: newBookAlerts,
-                activeThumbColor: AppColors.primary,
-                onChanged: (val) => setDialogState(() => newBookAlerts = val),
-              ),
-            ],
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(dialogCtx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Pengaturan notifikasi disimpan.'),
-                    backgroundColor: AppColors.success,
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryNavy,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Simpan'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

@@ -37,7 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   AppStateProvider get _effectiveAppState => widget.appState ?? AppStateScope.of(context);
 
-  void _handleRegister() {
+  Future<void> _handleRegister() async {
     if (_formKey.currentState?.validate() ?? false) {
       if (!_agreeTerms) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -50,29 +50,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
 
       setState(() => _isLoading = true);
-      Future.delayed(const Duration(milliseconds: 700), () {
-        if (mounted) {
-          setState(() => _isLoading = false);
-          _effectiveAppState.loginMember(
-            email: _emailController.text.trim(),
-            name: _nameController.text.trim(),
-            phone: _phoneController.text.trim(),
-          );
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Pendaftaran berhasil! Selamat datang sebagai anggota.'),
-              backgroundColor: AppColors.success,
-            ),
-          );
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (_) => MemberMainLayout(appState: _effectiveAppState),
-            ),
-            (route) => false,
-          );
-        }
-      });
+      final error = await _effectiveAppState.registerMember(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        phone: _phoneController.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pendaftaran berhasil! Selamat datang sebagai anggota.'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MemberMainLayout(appState: _effectiveAppState),
+        ),
+        (route) => false,
+      );
     }
   }
 

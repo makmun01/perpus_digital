@@ -1,5 +1,6 @@
 import '../models/book_model.dart';
 import '../models/loan_model.dart';
+import '../models/notification_model.dart';
 import '../models/payment_model.dart';
 import '../models/access_code_model.dart';
 import '../models/user_model.dart';
@@ -103,6 +104,19 @@ class MockDatabaseService {
           rating: 4.9,
           pageCount: 464,
           loanFee: 5000,
+          isEbook: true,
+          ebookChapters: [
+            EbookChapter(
+              title: 'Bab 1: Kode yang Bersih (Clean Code)',
+              content:
+                  'Kode yang bersih tidak terjadi begitu saja. Ia membutuhkan disiplin, perhatian terhadap detail, dan rasa tanggung jawab terhadap pengembang berikutnya yang akan membaca kode kita.\n\nSalah satu prinsip utama dalam Clean Code adalah keterbacaan. Kode lebih sering dibaca daripada ditulis. Oleh karena itu, memilih nama variabel, fungsi, dan kelas yang bermakna adalah investasi jangka panjang yang sangat berharga.',
+            ),
+            EbookChapter(
+              title: 'Bab 2: Penamaan yang Bermakna',
+              content:
+                  'Gunakan nama yang mengungkapkan niat (intention-revealing names). Jika sebuah variabel membutuhkan komentar untuk menjelaskan fungsinya, maka nama variabel tersebut belum cukup baik.\n\nHindari singkatan yang ambigu dan gunakan istilah dari domain masalah yang sama secara konsisten di seluruh basis kode.',
+            ),
+          ],
         ),
         const BookModel(
           id: 'book-002',
@@ -122,6 +136,19 @@ class MockDatabaseService {
           rating: 4.9,
           pageCount: 352,
           loanFee: 4000,
+          isEbook: true,
+          ebookChapters: [
+            EbookChapter(
+              title: 'Bab 1: Kekuatan Kebiasaan Kecil',
+              content:
+                  'Perubahan kecil yang dilakukan secara konsisten setiap hari menghasilkan dampak luar biasa dalam jangka panjang. Peningkatan 1% setiap hari akan menghasilkan pertumbuhan lebih dari 37 kali lipat dalam satu tahun.\n\nKebiasaan adalah bunga majemuk dari pengembangan diri.',
+            ),
+            EbookChapter(
+              title: 'Bab 2: Empat Hukum Perubahan Perilaku',
+              content:
+                  'Setiap kebiasaan dibentuk melalui empat tahap: Petunjuk (Cue), Keinginan (Craving), Respons (Response), dan Imbalan (Reward).',
+            ),
+          ],
         ),
         const BookModel(
           id: 'book-003',
@@ -318,6 +345,31 @@ class MockDatabaseService {
           expiresAt: DateTime.now().add(const Duration(hours: 48)),
           status: AccessCodeStatus.active,
           qrPayload: 'https://perpustakaan.id/validate?code=LIB-8924-XQ&loan=PJ-2026-0842',
+        ),
+      ];
+
+  static List<NotificationModel> get initialNotifications => [
+        NotificationModel(
+          id: 'notif-001',
+          userId: 'user-001',
+          title: 'Pembayaran Lunas & Kode Akses Terbit',
+          message:
+              'Pembayaran PAY-2026-001 untuk buku Clean Code telah diverifikasi. Kode Akses Anda: LIB-8924-XQ.',
+          type: NotificationType.payment,
+          loanId: 'PJ-2026-0842',
+          isRead: false,
+          createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+        ),
+        NotificationModel(
+          id: 'notif-002',
+          userId: 'user-001',
+          title: 'Pengingat Batas Pengambilan',
+          message:
+              'Segera ambil buku Clean Code di meja layanan perpustakaan sebelum masa berlaku kode akses berakhir.',
+          type: NotificationType.reminder,
+          loanId: 'PJ-2026-0842',
+          isRead: false,
+          createdAt: DateTime.now().subtract(const Duration(hours: 1)),
         ),
       ];
 }
