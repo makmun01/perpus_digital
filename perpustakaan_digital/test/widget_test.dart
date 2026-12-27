@@ -13,7 +13,7 @@ void main() {
   testWidgets('App renders splash screen successfully', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const PerpustakaanDigitalApp());
+    await tester.pumpWidget(const PerpustakaanDigitalApp(autoSync: false));
     expect(find.text('Perpustakaan Digital'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 3));
   });
@@ -48,7 +48,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: MemberMainLayout(appState: state)));
       await tester.pump();
 
-        await tester.tap(find.text('Pinjaman'));
+        await tester.tap(find.byIcon(Icons.bookmark_outline_rounded));
         await tester.pump();
         expect(find.text('Pinjaman Saya'), findsOneWidget);
       },
@@ -67,6 +67,11 @@ void main() {
           MaterialApp(home: SettingsScreen(appState: state)),
         );
         expect(find.text('Pengaturan Aplikasi'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('com.perpustakaandigital.mobile'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('com.perpustakaandigital.mobile'), findsOneWidget);
 
         await tester.pumpWidget(

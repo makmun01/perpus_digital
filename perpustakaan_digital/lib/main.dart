@@ -9,7 +9,9 @@ void main() {
 }
 
 class PerpustakaanDigitalApp extends StatefulWidget {
-  const PerpustakaanDigitalApp({super.key});
+  final bool autoSync;
+
+  const PerpustakaanDigitalApp({super.key, this.autoSync = true});
 
   @override
   State<PerpustakaanDigitalApp> createState() => _PerpustakaanDigitalAppState();
@@ -21,7 +23,7 @@ class _PerpustakaanDigitalAppState extends State<PerpustakaanDigitalApp> {
   @override
   void initState() {
     super.initState();
-    _appState = AppStateProvider();
+    _appState = AppStateProvider(autoSync: widget.autoSync);
   }
 
   @override

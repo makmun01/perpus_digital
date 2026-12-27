@@ -9,7 +9,7 @@ void main() {
     late AppStateProvider appState;
 
     setUp(() {
-      appState = AppStateProvider();
+      appState = AppStateProvider(autoSync: false);
     });
 
     test('Initial books and categories are loaded properly', () {

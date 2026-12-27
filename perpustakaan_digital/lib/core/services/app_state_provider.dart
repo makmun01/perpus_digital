@@ -47,6 +47,7 @@ class AppStateProvider extends ChangeNotifier {
   final ApiService _api = ApiService();
   bool _isBackendOnline = false;
   bool _isSyncing = false;
+  bool _disposed = false;
   String? _lastSyncError;
   bool _notificationsEnabled = true;
   bool _dueReminderEnabled = true;
@@ -64,6 +65,19 @@ class AppStateProvider extends ChangeNotifier {
     _initializeData();
     if (autoSync) {
       syncFromBackend();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) {
+      super.notifyListeners();
     }
   }
 
