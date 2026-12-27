@@ -1,11 +1,12 @@
 {
-    "name": "perpustakaan_digital",
-    "short_name": "perpustakaan_digital",
+    "name": "Perpustakaan Digital",
+    "short_name": "Perpus Digital",
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#00236F",
+    "theme_color": "#00236F",
+    "description": "Perpustakaan Digital dalam Genggaman — Katalog buku, peminjaman, kode akses QR, dan E-Book.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

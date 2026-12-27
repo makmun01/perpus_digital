@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../../core/services/app_state_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import 'member_main_layout.dart';
 import 'onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -34,15 +37,19 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     _animController.forward();
 
-    // Auto navigate after 2.2 seconds
-    Future.delayed(const Duration(milliseconds: 2200), () {
+    // Auto navigate after 1.8 seconds
+    Future.delayed(const Duration(milliseconds: 1800), () {
       if (mounted) {
+        final appState = AppStateScope.of(context);
+        final Widget destination = (kIsWeb && appState.isAuthenticated)
+            ? MemberMainLayout(appState: appState)
+            : const OnboardingScreen();
         Navigator.pushReplacement(
           context,
           PageRouteBuilder(
-            pageBuilder: (_, __, ___) => const OnboardingScreen(),
+            pageBuilder: (_, __, ___) => destination,
             transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
-            transitionDuration: const Duration(milliseconds: 600),
+            transitionDuration: const Duration(milliseconds: 500),
           ),
         );
       }

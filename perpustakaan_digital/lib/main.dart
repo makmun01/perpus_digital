@@ -40,6 +40,36 @@ class _PerpustakaanDigitalAppState extends State<PerpustakaanDigitalApp> {
         title: 'Perpustakaan Digital',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
+        builder: (context, child) {
+          if (child == null) return const SizedBox.shrink();
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth <= 450) {
+                return child;
+              }
+              return ColoredBox(
+                color: const Color(0xFFE8EEF5),
+                child: Center(
+                  child: Container(
+                    width: 450,
+                    height: constraints.maxHeight,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF00236F).withValues(alpha: 0.14),
+                          blurRadius: 32,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: ClipRect(child: child),
+                  ),
+                ),
+              );
+            },
+          );
+        },
         home: const SplashScreen(),
       ),
     );
