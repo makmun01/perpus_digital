@@ -82,7 +82,6 @@ jobs:
   deploy-pages:
     name: Deploy Landing Page to GitHub Pages
     runs-on: ubuntu-latest
-    needs: build-apk
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
